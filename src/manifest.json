@@ -14,7 +14,7 @@
       }
     }
   },
-  "permissions": ["downloads"],
+  "permissions": ["downloads", "storage"],
   "host_permissions": ["https://www.dndbeyond.com/*"],
   "background": {
     "service_worker": "background/service-worker.js",
