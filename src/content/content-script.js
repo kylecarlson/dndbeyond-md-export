@@ -253,9 +253,19 @@ function extractGroupHeader(group) {
   return txt(header);
 }
 
+function extractDescriptionList(contentEl) {
+  const items = Array.from(contentEl.querySelectorAll('[role="listitem"]'));
+  if (!items.length) return null;
+  const rows = items
+    .map((item) => [txt(item.querySelector('p:first-child')), txt(item.querySelector('p:last-child'))])
+    .filter((row) => row[0]);
+  if (!rows.length) return null;
+  return mdTable(['Field', 'Value'], rows);
+}
+
 function extractLabelValueGrid(contentEl) {
   if (!contentEl) return null;
-  const leaves = Array.from(contentEl.children).filter((el) => txt(el));
+  const leaves = Array.from(contentEl.children);
   if (leaves.length < 4 || leaves.length % 2 !== 0) return null;
   const allSimple = leaves.every((el) => !el.querySelector('table, .ct-content-group, ul, ol'));
   if (!allSimple) return null;
@@ -263,9 +273,8 @@ function extractLabelValueGrid(contentEl) {
   const rows = [];
   for (let i = 0; i < leaves.length; i += 2) {
     const label = txt(leaves[i]);
-    const value = txt(leaves[i + 1]);
-    if (!label || !value) return null;
-    rows.push([label, value]);
+    if (!label) return null;
+    rows.push([label, txt(leaves[i + 1])]);
   }
   return mdTable(['Field', 'Value'], rows);
 }
@@ -283,7 +292,7 @@ function extractContentGroups(root, excludeSelector) {
     .map((group) => {
       const header = extractGroupHeader(group);
       const contentEl = group.querySelector('.ct-content-group__content') || group;
-      const body = extractLabelValueGrid(contentEl) || htmlToMarkdown(contentEl);
+      const body = extractDescriptionList(contentEl) || extractLabelValueGrid(contentEl) || htmlToMarkdown(contentEl);
       return header ? `### ${header}\n\n${body}` : body;
     })
     .filter(Boolean)
