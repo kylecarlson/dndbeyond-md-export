@@ -20,10 +20,11 @@ body {
 }
 
 header {
-  background: #4338ca;
+  background: #0a0a0a;
   color: #fff;
   padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-bottom: 3px solid #dc2626;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 header h1 {
@@ -126,7 +127,7 @@ main {
 .preview h2 {
   font-size: 1rem;
   margin-bottom: 0.75rem;
-  color: #312e81;
+  color: #dc2626;
 }
 
 .preview-content {
@@ -172,12 +173,12 @@ main {
 }
 
 .btn-primary {
-  background: #4f46e5;
+  background: #dc2626;
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #4338ca;
+  background: #b91c1c;
 }
 
 .btn-success {

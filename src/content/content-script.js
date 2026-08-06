@@ -212,13 +212,23 @@ function extractAttackRange(row) {
   return label ? `${value} (${label})` : value;
 }
 
+function extractAttackDamage(row) {
+  const damageEl = row.querySelector('.ddbc-combat-attack__damage');
+  if (!damageEl) return '';
+  const values = Array.from(damageEl.querySelectorAll('.ddbc-damage__value')).map(txt).filter(Boolean);
+  if (values.length < 2) return txt(damageEl);
+  return damageEl.querySelector('.ddbc-damage--versatile')
+    ? `${values[0]} (${values[1]} versatile)`
+    : values.join(' + ');
+}
+
 function extractAttackTable() {
   const rows = Array.from(document.querySelectorAll("[class*='ddbc-combat-attack--item'], [class*='ddbc-combat-action-attack']"))
     .map((row) => [
       extractAttackName(row) || txt(row.querySelector('.ddbc-combat-attack__name')),
       extractAttackRange(row) || txt(row.querySelector('.ddbc-combat-attack__range')),
       txt(row.querySelector('.ddbc-combat-attack__action')),
-      txt(row.querySelector('.ddbc-combat-attack__damage')),
+      extractAttackDamage(row),
       txt(row.querySelector('.ddbc-combat-attack__notes')),
     ])
     .filter((row) => row[0]);
@@ -243,6 +253,23 @@ function extractGroupHeader(group) {
   return txt(header);
 }
 
+function extractLabelValueGrid(contentEl) {
+  if (!contentEl) return null;
+  const leaves = Array.from(contentEl.children).filter((el) => txt(el));
+  if (leaves.length < 4 || leaves.length % 2 !== 0) return null;
+  const allSimple = leaves.every((el) => !el.querySelector('table, .ct-content-group, ul, ol'));
+  if (!allSimple) return null;
+
+  const rows = [];
+  for (let i = 0; i < leaves.length; i += 2) {
+    const label = txt(leaves[i]);
+    const value = txt(leaves[i + 1]);
+    if (!label || !value) return null;
+    rows.push([label, value]);
+  }
+  return mdTable(['Field', 'Value'], rows);
+}
+
 function extractContentGroups(root, excludeSelector) {
   const groups = Array.from(root.querySelectorAll('.ct-content-group'));
   if (!groups.length) {
@@ -255,7 +282,8 @@ function extractContentGroups(root, excludeSelector) {
   return groups
     .map((group) => {
       const header = extractGroupHeader(group);
-      const body = htmlToMarkdown(group.querySelector('.ct-content-group__content') || group);
+      const contentEl = group.querySelector('.ct-content-group__content') || group;
+      const body = extractLabelValueGrid(contentEl) || htmlToMarkdown(contentEl);
       return header ? `### ${header}\n\n${body}` : body;
     })
     .filter(Boolean)
@@ -291,6 +319,177 @@ function extractEquipment(root) {
     .join('\n\n');
 }
 
+function extractLimitedUse(node) {
+  const total = node.querySelectorAll('.ct-slot-manager__slot').length;
+  const used = node.querySelectorAll('.ct-slot-manager__slot--used').length;
+  const reset = txt(node.querySelector('.ct-feature-snippet__limited-use-reset'));
+  return total ? `*Uses: ${total - used}/${total}${reset ? ` (recharges on ${reset})` : ''}*` : '';
+}
+
+function extractFeatureSnippet(snippet) {
+  const heading = txt(snippet.querySelector('.ct-feature-snippet__heading'));
+  const body = htmlToMarkdown(snippet.querySelector('.ct-feature-snippet__content'));
+  const limitedUseEl = snippet.querySelector('.ct-feature-snippet__limited-use');
+  const uses = limitedUseEl ? extractLimitedUse(limitedUseEl) : '';
+  return [heading ? `**${heading}**` : '', body, uses].filter(Boolean).join('\n\n');
+}
+
+function extractTraitSnippet(snippet) {
+  const headingEl = snippet.querySelector('[class*="styles_heading__"]');
+  const name = headingEl ? spellNameText(headingEl) : '';
+  const reference = txt(snippet.querySelector('[class*="styles_reference__"]'));
+  const contentEl = snippet.querySelector('[class*="styles_content__"]');
+  const body = contentEl ? htmlToMarkdown(contentEl) : '';
+
+  const choices = Array.from(snippet.querySelectorAll('.ct-feature-snippet__choice')).map(txt).filter(Boolean);
+  const limitedUseEl = snippet.querySelector('.ct-feature-snippet__limited-use');
+  const uses = limitedUseEl ? extractLimitedUse(limitedUseEl) : '';
+
+  const title = name ? `**${name}**${reference ? ` (${reference})` : ''}` : '';
+  const extra = [choices.join(', '), uses].filter(Boolean).join('\n\n');
+  return [title, body, extra].filter(Boolean).join('\n\n');
+}
+
+function extractClassDetail(detail) {
+  const name = txt(detail.querySelector('.ct-class-detail__name'));
+  const snippets = Array.from(detail.querySelectorAll('.ct-class-detail__features [class*="ct-feature-snippet--"]'))
+    .map(extractTraitSnippet)
+    .filter(Boolean);
+  if (!snippets.length) return '';
+  return [name ? `#### ${name}` : '', snippets.join('\n\n')].filter(Boolean).join('\n\n');
+}
+
+function extractFeatureGroup(group) {
+  const header = txt(group.querySelector('.ct-content-group__header-content'));
+  const contentEl = group.querySelector('.ct-content-group__content');
+  if (!contentEl) return '';
+
+  const classDetails = Array.from(contentEl.querySelectorAll('.ct-class-detail'));
+  let body;
+  if (classDetails.length) {
+    body = classDetails.map(extractClassDetail).filter(Boolean).join('\n\n');
+  } else {
+    const snippets = Array.from(contentEl.querySelectorAll('[class*="ct-feature-snippet--"]'));
+    body = snippets.length
+      ? snippets.map(extractTraitSnippet).filter(Boolean).join('\n\n')
+      : htmlToMarkdown(contentEl);
+  }
+  if (!body) return '';
+  return header ? `### ${header}\n\n${body}` : body;
+}
+
+function extractFeaturesTab() {
+  const root = document.querySelector('.ct-features');
+  if (!root) return '';
+  const sections = Array.from(root.querySelectorAll('.ct-content-group')).map(extractFeatureGroup).filter(Boolean);
+  return sections.length ? `## Features & Traits\n\n${sections.join('\n\n')}` : '';
+}
+
+function spellNameText(nameEl) {
+  return Array.from(nameEl.childNodes)
+    .filter((node) => node.nodeType === 3)
+    .map((node) => node.textContent)
+    .join('')
+    .trim();
+}
+
+function extractSpellSummary(el) {
+  const nameEl = el.querySelector('.styles_spellName__wX3ll') || el;
+  const name = spellNameText(nameEl);
+  const level = txt(nameEl.querySelector('.styles_level__yuVR8'));
+  const legacy = txt(nameEl.querySelector('.styles_legacy__hyrw1')).replace(/^•\s*/, '');
+  const label = [name, level].filter(Boolean).join(' ');
+  return legacy ? `${label} • ${legacy}` : label;
+}
+
+function extractActionSection(section) {
+  const heading = txt(section.querySelector("[class*='styles_sectionHeading__']"));
+  const basicActions = Array.from(section.querySelectorAll('.ct-basic-actions__action'))
+    .map((el) => txt(el).replace(/,\s*$/, ''))
+    .filter(Boolean);
+  if (basicActions.length) return `**${heading}:** ${basicActions.join(', ')}`;
+  const spells = Array.from(section.querySelectorAll('.ct-feature-snippet__spell')).map(extractSpellSummary).filter(Boolean);
+  if (spells.length) return `**${heading}:** ${spells.join(', ')}`;
+  return '';
+}
+
+function extractActionsTab() {
+  const attacks = extractAttackTable();
+  const lists = Array.from(document.querySelectorAll(".ct-actions [class*='styles_actionsList__']"));
+  const groups = lists
+    .map((list) => {
+      const label = txt(list.querySelector("[class*='styles_heading__']")).split('•')[0].trim();
+      const parts = [];
+      Array.from(list.querySelectorAll("[class*='styles_section__']")).forEach((section) => {
+        const text = extractActionSection(section);
+        if (text) parts.push(text);
+      });
+      Array.from(list.querySelectorAll("[class*='styles_activatable__']")).forEach((activatable) => {
+        const snippet = activatable.querySelector('.ct-feature-snippet');
+        const text = snippet ? extractFeatureSnippet(snippet) : '';
+        if (text) parts.push(text);
+      });
+      if (!parts.length) return '';
+      return label && label !== 'Actions' ? `### ${label}\n\n${parts.join('\n\n')}` : parts.join('\n\n');
+    })
+    .filter(Boolean);
+  return ['## Actions', attacks, ...groups].filter(Boolean).join('\n\n');
+}
+
+function extractSpellName(spellEl) {
+  const nameEl = spellEl.querySelector('.styles_spellName__wX3ll');
+  const name = nameEl ? spellNameText(nameEl) : txt(spellEl.querySelector('.ct-spells-spell__label'));
+  const meta = Array.from(spellEl.querySelectorAll('.ct-spells-spell__meta-item')).map(txt).filter(Boolean).join(', ');
+  return meta ? `${name} (${meta})` : name;
+}
+
+function extractSpellHitDc(spellEl) {
+  const el = spellEl.querySelector('.ct-spells-spell__attacking');
+  if (!el) return '';
+  const save = el.querySelector('.ct-spells-spell__save');
+  if (!save) return txt(el);
+  const label = txt(save.querySelector('.ct-spells-spell__save-label')).toUpperCase();
+  const value = txt(save.querySelector('.ct-spells-spell__save-value'));
+  return [label, value].filter(Boolean).join(' ');
+}
+
+function extractSpellRow(spellEl) {
+  return [
+    txt(spellEl.querySelector('.ct-spells-spell__action')),
+    extractSpellName(spellEl),
+    txt(spellEl.querySelector('.ct-spells-spell__activation')),
+    txt(spellEl.querySelector('.ct-spells-spell__range')),
+    extractSpellHitDc(spellEl),
+    txt(spellEl.querySelector('.ct-spells-spell__damage')),
+    txt(spellEl.querySelector('.ct-spells-spell__notes')),
+  ];
+}
+
+function extractSpellSlots(levelGroup) {
+  const manager = levelGroup.querySelector('.ct-spells-level-casting__slot-group-manager');
+  if (!manager) return '';
+  const total = manager.querySelectorAll('.ct-slot-manager__slot').length;
+  const used = manager.querySelectorAll('.ct-slot-manager__slot--used').length;
+  const label = txt(levelGroup.querySelector('.ct-spells-level-casting__slot-group-label')) || 'Slots';
+  return total ? `*${label}: ${total - used}/${total}*` : '';
+}
+
+function extractSpellsTab() {
+  const groups = Array.from(document.querySelectorAll('.ct-spells .ct-content-group'));
+  const sections = groups
+    .map((group) => {
+      const heading = txt(group.querySelector('.ct-content-group__header-content'));
+      const levelGroup = group.querySelector('.ct-spells-level') || group;
+      const rows = Array.from(levelGroup.querySelectorAll('.ct-spells-spell')).map(extractSpellRow).filter((row) => row[1]);
+      if (!rows.length) return '';
+      const slots = extractSpellSlots(levelGroup);
+      const table = mdTable(['Cast', 'Spell', 'Time', 'Range', 'Hit / DC', 'Effect', 'Notes'], rows);
+      return [heading ? `### ${heading}` : '', slots, table].filter(Boolean).join('\n\n');
+    })
+    .filter(Boolean);
+  return sections.length ? `## Spells\n\n${sections.join('\n\n')}` : '';
+}
+
 function currentTabKind() {
   const tab = document.querySelector("[class*='ct-primary-box__tab--']");
   return tab ? (tab.className.match(/ct-primary-box__tab--(\S+)/) || [])[1] || '' : '';
@@ -307,9 +506,11 @@ function extractActiveTab() {
   const kind = currentTabKind();
 
   if (kind === 'actions') {
-    const attacks = extractAttackTable();
-    const rest = extractContentGroups(document.querySelector('.ct-actions') || tab, "[class*='styles_attackTable__']");
-    return ['## Actions', attacks, rest].filter(Boolean).join('\n\n');
+    return extractActionsTab();
+  }
+
+  if (kind === 'spells') {
+    return extractSpellsTab();
   }
 
   if (kind === 'equipment') {
@@ -317,7 +518,11 @@ function extractActiveTab() {
     return body ? `## Inventory\n\n${body}` : '';
   }
 
-  const headingMap = { features: 'Features & Traits', description: 'Background', notes: 'Notes', extras: 'Extras' };
+  if (kind === 'features') {
+    return extractFeaturesTab();
+  }
+
+  const headingMap = { description: 'Background', notes: 'Notes', extras: 'Extras' };
   const heading = headingMap[kind] || 'Details';
   const body = extractContentGroups(tab);
   return body ? `## ${heading}\n\n${body}` : '';
