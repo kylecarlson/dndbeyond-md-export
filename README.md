@@ -25,7 +25,7 @@ your Downloads folder, since deleting the zip later would break the extension).
 
 **Chrome / Edge / Brave (or any Chromium browser):**
 
-1. Download `ddbme-vX.Y.Z.zip` and unzip it.
+1. Download `ddbme-chrome-vX.Y.Z.zip` and unzip it.
 2. Go to `chrome://extensions` (or your browser's equivalent).
 3. Enable **Developer mode** (top right).
 4. Click **Load unpacked** and select the unzipped folder.
