@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDBME</title>
+  <style>
+    body {
+      width: 400px;
+      height: 600px;
+    }
+  </style>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DDBME</h1>
+    </header>
+
+    <main>
+      <details class="disclaimer">
+        <summary>Disclaimer</summary>
+        <div class="disclaimer-content">
+          <p><strong>For personal use only.</strong></p>
+          <p>By using this extension, you agree to:</p>
+          <ul>
+            <li>Comply with <a href="https://www.dndbeyond.com/en/terms-conditions" target="_blank">D&D Beyond's Terms of Service</a></li>
+            <li>Only export content you have legal access to</li>
+            <li>Use exported content for personal, non-commercial purposes only</li>
+            <li>Not redistribute or share exported content</li>
+          </ul>
+          <p><small>This extension is not affiliated with Wizards of the Coast or D&D Beyond.</small></p>
+        </div>
+      </details>
+
+      <section class="settings">
+        <label for="link-style">External links</label>
+        <select id="link-style">
+          <option value="absolute">Absolute D&amp;D Beyond URLs</option>
+          <option value="keep">Keep as-is</option>
+          <option value="remove">Remove links</option>
+        </select>
+      </section>
+
+      <section class="preview">
+        <h2>Preview</h2>
+        <div id="markdown-preview" class="preview-content">
+          <p class="placeholder">Click "Generate" to preview markdown content...</p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="generate-btn" class="btn btn-primary">Generate</button>
+        <button id="save-btn" class="btn btn-success" disabled>Save</button>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>
