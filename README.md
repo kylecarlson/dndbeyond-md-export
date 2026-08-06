@@ -15,6 +15,30 @@ main article content to Markdown.
 - Configurable external link handling (absolute D&D Beyond URLs, keep as-is, or strip)
 - **Save** downloads the result as a `.md` file
 
+## Installation
+
+Grab the latest release from the [Releases page](https://github.com/kylecarlson/dndbeyond-md-export/releases)
+— download the zip for your browser and unzip it somewhere permanent (don't install from
+your Downloads folder, since deleting the zip later would break the extension).
+
+**Chrome / Edge / Brave (or any Chromium browser):**
+
+1. Download `ddbme-vX.Y.Z.zip` and unzip it.
+2. Go to `chrome://extensions` (or your browser's equivalent).
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select the unzipped folder.
+
+**Firefox:**
+
+1. Download `ddbme-firefox-vX.Y.Z.zip` and unzip it.
+2. Go to `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
+3. Select the `manifest.json` inside the unzipped folder.
+
+Firefox only supports unsigned extensions as *temporary* add-ons — it'll be removed when
+you close the browser, and you'll need to re-load it each session. For a persistent
+install, the extension would need to be signed and distributed through
+[addons.mozilla.org](https://addons.mozilla.org/).
+
 ## Disclaimer
 
 For personal use only. Not affiliated with Wizards of the Coast or D&D Beyond. Only export
