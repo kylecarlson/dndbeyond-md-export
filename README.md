@@ -1,11 +1,13 @@
 # DDBME
 
-Export your D&D Beyond content as Markdown — right from the page, as a Chrome/Firefox extension.
+Save your own D&D Beyond character sheet as personal Markdown notes — right from the page
+you're viewing, as a Chrome/Firefox extension.
 
-On a character sheet, DDBME pulls out ability scores, saving throws, skills, senses,
-proficiencies, combat stats, actions/attacks, inventory, features, and background into
-clean, structured Markdown. On any other D&D Beyond page it falls back to converting the
-main article content to Markdown.
+On a character sheet, DDBME reads what's already rendered on screen — ability scores,
+saving throws, skills, senses, proficiencies, combat stats, actions/attacks, inventory,
+features, and background — and turns it into clean, structured Markdown for your own
+notes. On any other D&D Beyond page it falls back to converting the main article content
+to Markdown.
 
 ## Features
 
@@ -41,9 +43,18 @@ install, the extension would need to be signed and distributed through
 
 ## Disclaimer
 
-For personal use only. Not affiliated with Wizards of the Coast or D&D Beyond. Only export
-content you have legal access to, and don't redistribute exported content. See the
-in-popup disclaimer and [D&D Beyond's Terms of Service](https://www.dndbeyond.com/en/terms-conditions).
+**For personal use only.** Not affiliated with Wizards of the Coast or D&D Beyond.
+
+DDBME does not scrape, crawl, automate, or make any network requests on its own. It runs
+only when you click **Generate** on a page you already have open and are already logged
+into, and it reads nothing more than what your browser has already rendered on screen —
+the same character sheet content you're looking at. There's no background polling, no bulk
+fetching across pages or accounts, and no bypassing of login, paywalls, or access
+restrictions: if the page hasn't loaded content because you don't have access to it, DDBME
+can't export it either.
+
+Only export content you have legal access to, and don't redistribute exported content. See
+the in-popup disclaimer and [D&D Beyond's Terms of Service](https://www.dndbeyond.com/en/terms-conditions).
 
 ## Project structure
 

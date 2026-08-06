@@ -3,7 +3,7 @@
   "name": "DDBME",
   "short_name": "DDBME",
   "version": "1.0.0",
-  "description": "Export D&D Beyond content as Markdown",
+  "description": "Save your own D&D Beyond character sheet as personal Markdown notes",
   "minimum_chrome_version": "109",
   "browser_specific_settings": {
     "gecko": {

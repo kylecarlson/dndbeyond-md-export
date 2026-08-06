@@ -1,7 +1,7 @@
 {
   "name": "ddbme",
   "version": "1.0.0",
-  "description": "Export D&D Beyond content as Markdown",
+  "description": "Save your own D&D Beyond character sheet as personal Markdown notes",
   "type": "module",
   "scripts": {
     "dev": "vite",
