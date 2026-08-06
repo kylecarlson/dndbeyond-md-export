@@ -305,6 +305,12 @@ function extractItemName(item) {
   return meta && meta !== heading ? `${heading} (${meta})` : heading;
 }
 
+function extractCurrency(root) {
+  const items = Array.from(root.querySelectorAll('.ct-currency-button__currency [role="listitem"]'));
+  const parts = items.map((item) => item.getAttribute('aria-label')).filter(Boolean);
+  return parts.length ? `**Currency:** ${parts.join(', ')}` : '';
+}
+
 function extractEquipment(root) {
   const groups = Array.from(root.querySelectorAll('.ct-content-group'));
   if (!groups.length) return '';
@@ -523,8 +529,9 @@ function extractActiveTab() {
   }
 
   if (kind === 'equipment') {
-    const body = extractEquipment(document.querySelector('.ct-equipment') || tab);
-    return body ? `## Inventory\n\n${body}` : '';
+    const equipmentRoot = document.querySelector('.ct-equipment') || tab;
+    const parts = [extractCurrency(equipmentRoot), extractEquipment(equipmentRoot)].filter(Boolean);
+    return parts.length ? `## Inventory\n\n${parts.join('\n\n')}` : '';
   }
 
   if (kind === 'features') {
